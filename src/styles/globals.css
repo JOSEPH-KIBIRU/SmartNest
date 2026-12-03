@@ -44,3 +44,44 @@ html {
   background-size: 200% 100%;
   animation: shimmer 2s infinite;
 }
+
+/* Continuous clothing-rack movement on tablet/desktop. The track contains two
+   identical halves, so translating by 50% loops seamlessly. */
+@keyframes rack-marquee {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+@media (min-width: 768px) {
+  .rack-marquee {
+    animation: rack-marquee 50s linear infinite;
+    will-change: transform;
+  }
+
+  .rack-marquee:focus-within,
+  .rack-marquee[data-paused="true"] {
+    animation-play-state: paused;
+  }
+}
+
+@media (min-width: 768px) and (hover: hover) {
+  .rack-marquee:hover {
+    animation-play-state: paused;
+  }
+
+  .rack-viewport {
+    overflow: hidden;
+  }
+}
+
+@media (hover: none) {
+  .rack-marquee {
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rack-marquee {
+    animation: none;
+  }
+}

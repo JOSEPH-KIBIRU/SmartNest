@@ -139,13 +139,22 @@ export default function ClothingRack({ groups = [] }) {
         const source = root.querySelector(
           `[data-rack-item="${selectedProduct._id}"]`,
         );
+        const sourceRect = source?.getBoundingClientRect();
+        const sourceInView =
+          sourceRect &&
+          sourceRect.right > 0 &&
+          sourceRect.left < window.innerWidth;
         const initialTargetRect = target.getBoundingClientRect();
         const targetOffScreen =
           initialTargetRect.top > window.innerHeight - 160 ||
           initialTargetRect.bottom < 80;
 
-        if (source && !targetOffScreen && window.innerWidth >= 768) {
-          const sourceRect = source.getBoundingClientRect();
+        if (
+          source &&
+          sourceInView &&
+          !targetOffScreen &&
+          window.innerWidth >= 768
+        ) {
           const targetRect = initialTargetRect;
           const scale = Math.min(
             sourceRect.width / Math.max(targetRect.width, 1),
@@ -491,6 +500,7 @@ export default function ClothingRack({ groups = [] }) {
               selectedId={selectedId}
               onSelect={selectProduct}
               dimmed={Boolean(selectedProduct)}
+              paused={Boolean(selectedProduct)}
             />
           </div>
         </div>

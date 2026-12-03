@@ -8,6 +8,7 @@ export default function ClothingRackItem({
   index = 0,
   selected = false,
   dimmed = false,
+  duplicate = false,
   onSelect,
 }) {
   const colour = product.attributes?.color;
@@ -15,7 +16,9 @@ export default function ClothingRackItem({
   return (
     <button
       type="button"
-      data-rack-item={product._id}
+      data-rack-item={duplicate ? undefined : product._id}
+      tabIndex={duplicate ? -1 : undefined}
+      aria-hidden={duplicate ? 'true' : undefined}
       onClick={() => onSelect(product._id)}
       aria-pressed={selected}
       className={`group relative flex w-[150px] shrink-0 snap-center flex-col items-center text-center outline-none transition-[opacity,transform] duration-500 md:w-[190px] ${

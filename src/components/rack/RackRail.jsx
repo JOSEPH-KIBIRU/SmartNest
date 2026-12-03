@@ -5,7 +5,13 @@ import { ArrowRight, Shirt } from 'lucide-react';
 import ClothingRackItem from './ClothingRackItem';
 import Hanger from './Hanger';
 
-export default function RackRail({ group, selectedId, onSelect, dimmed = false }) {
+export default function RackRail({
+  group,
+  selectedId,
+  onSelect,
+  dimmed = false,
+  paused = false,
+}) {
   if (!group) return null;
 
   return (
@@ -34,20 +40,43 @@ export default function RackRail({ group, selectedId, onSelect, dimmed = false }
         </div>
       ) : (
         <div
-          className="relative z-10 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="rack-viewport relative z-10 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           aria-label={`${group.label} clothing rail`}
         >
-          <div className="mx-auto flex w-max justify-start gap-5 px-1 pt-0 md:gap-9">
-            {group.products.map((product, index) => (
-              <ClothingRackItem
-                key={product._id}
-                product={product}
-                index={index}
-                selected={selectedId === product._id}
-                dimmed={dimmed}
-                onSelect={onSelect}
-              />
-            ))}
+          <div
+            key={group.slug}
+            data-paused={paused ? 'true' : 'false'}
+            className="rack-marquee mx-auto flex w-max justify-start"
+          >
+            <div className="flex shrink-0 gap-5 pr-5 md:gap-9 md:pr-9">
+              {group.products.map((product, index) => (
+                <ClothingRackItem
+                  key={product._id}
+                  product={product}
+                  index={index}
+                  selected={selectedId === product._id}
+                  dimmed={dimmed}
+                  onSelect={onSelect}
+                />
+              ))}
+            </div>
+
+            <div
+              className="hidden shrink-0 gap-5 pr-5 md:flex md:gap-9 md:pr-9"
+              aria-hidden="true"
+            >
+              {group.products.map((product, index) => (
+                <ClothingRackItem
+                  key={`${product._id}-loop`}
+                  product={product}
+                  index={index}
+                  selected={selectedId === product._id}
+                  dimmed={dimmed}
+                  duplicate
+                  onSelect={onSelect}
+                />
+              ))}
+            </div>
           </div>
         </div>
       )}
