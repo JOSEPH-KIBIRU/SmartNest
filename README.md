@@ -50,7 +50,7 @@ Environment variables in `.env.local`:
 ```bash
 VITE_CONVEX_URL=...                 # legacy, still used by some scripts
 NEXT_PUBLIC_CONVEX_URL=...          # required by Next/Convex
-NEXT_PUBLIC_SITE_URL=https://smartnest.co.ke
+NEXT_PUBLIC_SITE_URL=https://smart-nest-mu.vercel.app
 RESEND_API_KEY=...
 ADMIN_EMAIL=...
 ```
@@ -197,14 +197,16 @@ SEO.
 
 1. Deploy Convex production: `npx convex deploy`.
 2. Set the production Convex env vars (`SENDER_EMAIL` on a verified domain,
-   `SITE_URL=https://smartnest.co.ke`).
+   `SITE_URL=https://smart-nest-mu.vercel.app`). Swap in
+   `https://smartnest.co.ke` once that domain is connected.
 3. Deploy the Next app to Vercel (or any Next-compatible host).
 4. Set `NEXT_PUBLIC_CONVEX_URL` and `NEXT_PUBLIC_SITE_URL` in the host.
    `next.config.mjs` provides public fallback URLs so preview builds still
    succeed before the Vercel environment variables are configured; production
    env vars always take precedence.
 5. Verify the domain in Resend.
-6. Submit `https://smartnest.co.ke/sitemap.xml` in Google Search Console.
+6. Submit `https://smart-nest-mu.vercel.app/sitemap.xml` in Google Search
+   Console. Update this to the custom domain after it is connected.
 
 ## Scripts
 

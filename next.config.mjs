@@ -24,7 +24,7 @@ const nextConfig = {
     ),
     NEXT_PUBLIC_SITE_URL: publicUrl(
       process.env.NEXT_PUBLIC_SITE_URL,
-      'https://smartnest.co.ke',
+      'https://smart-nest-mu.vercel.app',
     ),
   },
   images: {

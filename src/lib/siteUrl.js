@@ -1,4 +1,5 @@
-const FALLBACK_SITE_URL = 'https://smartnest.co.ke';
+// The custom domain is not connected yet, so the Vercel address is canonical.
+const FALLBACK_SITE_URL = 'https://smart-nest-mu.vercel.app';
 
 /**
  * Returns an absolute origin for canonical URLs and metadata.
