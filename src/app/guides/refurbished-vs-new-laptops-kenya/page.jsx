@@ -1,6 +1,6 @@
 import ArticleLayout from '@/src/components/content/ArticleLayout';
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://smartnest.co.ke';
+import { siteUrl } from '@/src/lib/siteUrl';
 const title = 'Refurbished vs New Laptops in Kenya';
 const description =
   'Should you buy a refurbished or new laptop in Kenya? Compare price, warranty, battery, performance and risk before choosing.';

@@ -4,7 +4,7 @@ import Navbar from '@/src/components/layout/Navbar';
 import Footer from '@/src/components/layout/Footer';
 import CartDrawer from '@/src/components/cart/CartDrawer';
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://smartnest.co.ke';
+import { siteUrl } from '@/src/lib/siteUrl';
 
 export const metadata = {
   metadataBase: new URL(siteUrl),

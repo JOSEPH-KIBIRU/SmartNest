@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { Mail, MapPin, MessageCircle, Phone, Clock, Truck, ShieldCheck, Wrench } from 'lucide-react';
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://smartnest.co.ke';
+import { siteUrl } from '@/src/lib/siteUrl';
 const title = 'Contact SmartNest Kenya';
 const description =
   'Contact SmartNest for laptops, computer accessories, home goods, delivery and repair support in Nairobi and across Kenya.';

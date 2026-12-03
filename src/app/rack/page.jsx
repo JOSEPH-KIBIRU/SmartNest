@@ -2,7 +2,7 @@ import { fetchQuery } from 'convex/nextjs';
 import { api } from '@/convex/_generated/api';
 import ClothingRack from '@/src/components/rack/ClothingRack';
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://smartnest.co.ke';
+import { siteUrl } from '@/src/lib/siteUrl';
 
 export const revalidate = 60;
 

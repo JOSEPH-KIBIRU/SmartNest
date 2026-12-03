@@ -1,6 +1,6 @@
 import ArticleLayout from '@/src/components/content/ArticleLayout';
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://smartnest.co.ke';
+import { siteUrl } from '@/src/lib/siteUrl';
 const title = 'Laptop Buying Guide Kenya (2026)';
 const description =
   'How to choose a laptop in Kenya: budget, RAM, SSD, processor, battery, warranty, new vs refurbished and where to buy in Nairobi.';

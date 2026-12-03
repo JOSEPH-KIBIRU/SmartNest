@@ -1,6 +1,6 @@
 import ArticleLayout from '@/src/components/content/ArticleLayout';
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://smartnest.co.ke';
+import { siteUrl } from '@/src/lib/siteUrl';
 const title = 'Best Laptops Under KSh 50,000 in Kenya';
 const description =
   'What to expect from a laptop under KSh 50,000 in Kenya, the specifications worth prioritising and how to avoid a bad buy.';
