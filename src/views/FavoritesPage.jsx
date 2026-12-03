@@ -7,7 +7,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { Heart, ShoppingCart, Trash2, ArrowRight } from 'lucide-react';
 import { useCart } from '../contexts/CartContext';
 import toast from 'react-hot-toast';
-import { shouldRotateProduct } from '@/src/lib/productHover';
+import { getProductHoverEffect } from '@/src/lib/productHover';
 
 export default function FavoritesPage() {
   const { favorites, removeFavorite, favoriteCount, isInitialized } = useFavorites();
@@ -84,7 +84,13 @@ export default function FavoritesPage() {
       
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
         {favorites.map((item) => {
-          const rotatesOnHover = shouldRotateProduct(item.product);
+          const hoverEffect = getProductHoverEffect(item.product);
+          const rotationClass =
+            hoverEffect === 'spin'
+              ? 'product-spin-3d'
+              : hoverEffect === 'tilt'
+                ? 'product-rotate-3d'
+                : '';
           return (
           <div key={item.productId} className="group relative bg-white rounded-lg shadow-md overflow-hidden hover:shadow-xl transition-shadow">
             {/* Remove button */}
@@ -101,13 +107,9 @@ export default function FavoritesPage() {
                   item.product?.images?.[0]?.startsWith('/rail/')
                     ? 'bg-[#f5ede3]'
                     : 'bg-gray-100'
-                } ${rotatesOnHover ? 'product-rotate-stage' : ''}`}
+                } ${hoverEffect ? 'product-rotate-stage' : ''}`}
               >
-                <div
-                  className={`h-full w-full ${
-                    rotatesOnHover ? 'product-rotate-3d' : ''
-                  }`}
-                >
+                <div className={`h-full w-full ${rotationClass}`}>
                   <img 
                     src={item.product?.images?.[0] || '/placeholder.svg'} 
                     alt={item.product?.name}

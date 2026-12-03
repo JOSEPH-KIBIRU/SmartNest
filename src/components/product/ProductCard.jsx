@@ -7,12 +7,18 @@ import { ShoppingCart } from "lucide-react";
 import { useCart } from "../../contexts/CartContext";
 import FavoriteButton from "../common/FavoriteButton";
 import toast from "react-hot-toast";
-import { shouldRotateProduct } from "@/src/lib/productHover";
+import { getProductHoverEffect } from "@/src/lib/productHover";
 
 export default function ProductCard({ product }) {
   const { addToCart } = useCart();
   const isRackImage = product.images?.[0]?.startsWith('/rail/');
-  const rotatesOnHover = shouldRotateProduct(product);
+  const hoverEffect = getProductHoverEffect(product);
+  const rotationClass =
+    hoverEffect === 'spin'
+      ? 'product-spin-3d'
+      : hoverEffect === 'tilt'
+        ? 'product-rotate-3d'
+        : '';
 
   const handleAddToCart = (e) => {
     e.preventDefault();
@@ -47,13 +53,9 @@ export default function ProductCard({ product }) {
         <div
           className={`relative aspect-square overflow-hidden ${
             isRackImage ? 'bg-[#f5ede3]' : 'bg-gray-100'
-          } ${rotatesOnHover ? 'product-rotate-stage' : ''}`}
+          } ${hoverEffect ? 'product-rotate-stage' : ''}`}
         >
-          <div
-            className={`absolute inset-0 ${
-              rotatesOnHover ? 'product-rotate-3d' : ''
-            }`}
-          >
+          <div className={`absolute inset-0 ${rotationClass}`}>
             <Image
               src={product.images?.[0] || "/placeholder.svg"}
               alt={product.name}

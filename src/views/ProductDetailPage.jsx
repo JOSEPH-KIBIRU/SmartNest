@@ -22,7 +22,7 @@ import {
 import toast from 'react-hot-toast';
 import ProductCard from '../components/product/ProductCard';
 import FavoriteButton from '../components/common/FavoriteButton';
-import { shouldRotateProduct } from '@/src/lib/productHover';
+import { getProductHoverEffect } from '@/src/lib/productHover';
 
 export default function ProductDetailPage({ product, category, related = [] }) {
   const { addToCart } = useCart();
@@ -36,7 +36,13 @@ export default function ProductDetailPage({ product, category, related = [] }) {
   if (!product) return null;
 
   const isRackImage = product.images?.[0]?.startsWith('/rail/');
-  const rotatesOnHover = shouldRotateProduct(product);
+  const hoverEffect = getProductHoverEffect(product);
+  const rotationClass =
+    hoverEffect === 'spin'
+      ? 'product-spin-3d'
+      : hoverEffect === 'tilt'
+        ? 'product-rotate-3d'
+        : '';
 
   const handleAdd = () => {
     addToCart(product, qty, selectedAttrs);
@@ -118,13 +124,9 @@ export default function ProductDetailPage({ product, category, related = [] }) {
           <div
             className={`relative aspect-square rounded-xl overflow-hidden ${
               isRackImage ? 'bg-[#f5ede3]' : 'bg-gray-100'
-            } ${rotatesOnHover ? 'product-rotate-stage' : ''}`}
+            } ${hoverEffect ? 'product-rotate-stage' : ''}`}
           >
-            <div
-              className={`absolute inset-0 ${
-                rotatesOnHover ? 'product-rotate-3d' : ''
-              }`}
-            >
+            <div className={`absolute inset-0 ${rotationClass}`}>
               <Image
                 src={product.images?.[0] || '/placeholder.svg'}
                 alt={product.name}
