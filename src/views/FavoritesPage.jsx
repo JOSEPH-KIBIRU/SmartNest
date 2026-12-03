@@ -7,6 +7,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { Heart, ShoppingCart, Trash2, ArrowRight } from 'lucide-react';
 import { useCart } from '../contexts/CartContext';
 import toast from 'react-hot-toast';
+import { shouldRotateProduct } from '@/src/lib/productHover';
 
 export default function FavoritesPage() {
   const { favorites, removeFavorite, favoriteCount, isInitialized } = useFavorites();
@@ -82,7 +83,9 @@ export default function FavoritesPage() {
       )}
       
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-        {favorites.map((item) => (
+        {favorites.map((item) => {
+          const rotatesOnHover = shouldRotateProduct(item.product);
+          return (
           <div key={item.productId} className="group relative bg-white rounded-lg shadow-md overflow-hidden hover:shadow-xl transition-shadow">
             {/* Remove button */}
             <button
@@ -98,17 +101,23 @@ export default function FavoritesPage() {
                   item.product?.images?.[0]?.startsWith('/rail/')
                     ? 'bg-[#f5ede3]'
                     : 'bg-gray-100'
-                }`}
+                } ${rotatesOnHover ? 'product-rotate-stage' : ''}`}
               >
-                <img 
-                  src={item.product?.images?.[0] || '/placeholder.svg'} 
-                  alt={item.product?.name}
-                  className={`w-full h-full group-hover:scale-105 transition-transform duration-300 ${
-                    item.product?.images?.[0]?.startsWith('/rail/')
-                      ? 'object-contain p-4'
-                      : 'object-cover'
+                <div
+                  className={`h-full w-full ${
+                    rotatesOnHover ? 'product-rotate-3d' : ''
                   }`}
-                />
+                >
+                  <img 
+                    src={item.product?.images?.[0] || '/placeholder.svg'} 
+                    alt={item.product?.name}
+                    className={`w-full h-full group-hover:scale-105 transition-transform duration-300 ${
+                      item.product?.images?.[0]?.startsWith('/rail/')
+                        ? 'object-contain p-4'
+                        : 'object-cover'
+                    }`}
+                  />
+                </div>
               </div>
             </Link>
             
@@ -138,7 +147,8 @@ export default function FavoritesPage() {
               </div>
             </div>
           </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );
