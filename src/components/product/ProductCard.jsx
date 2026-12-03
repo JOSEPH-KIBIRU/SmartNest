@@ -7,10 +7,12 @@ import { ShoppingCart } from "lucide-react";
 import { useCart } from "../../contexts/CartContext";
 import FavoriteButton from "../common/FavoriteButton";
 import toast from "react-hot-toast";
+import { shouldRotateProduct } from "@/src/lib/productHover";
 
 export default function ProductCard({ product }) {
   const { addToCart } = useCart();
   const isRackImage = product.images?.[0]?.startsWith('/rail/');
+  const rotatesOnHover = shouldRotateProduct(product);
 
   const handleAddToCart = (e) => {
     e.preventDefault();
@@ -45,19 +47,25 @@ export default function ProductCard({ product }) {
         <div
           className={`relative aspect-square overflow-hidden ${
             isRackImage ? 'bg-[#f5ede3]' : 'bg-gray-100'
-          }`}
+          } ${rotatesOnHover ? 'product-rotate-stage' : ''}`}
         >
-          <Image
-            src={product.images?.[0] || "/placeholder.svg"}
-            alt={product.name}
-            fill
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-            className={`group-hover:scale-105 transition-transform duration-300 ${
-              isRackImage
-                ? 'object-contain p-5 drop-shadow-[0_8px_16px_rgba(0,0,0,0.12)]'
-                : 'object-cover'
+          <div
+            className={`absolute inset-0 ${
+              rotatesOnHover ? 'product-rotate-3d' : ''
             }`}
-          />
+          >
+            <Image
+              src={product.images?.[0] || "/placeholder.svg"}
+              alt={product.name}
+              fill
+              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+              className={`group-hover:scale-105 transition-transform duration-300 ${
+                isRackImage
+                  ? 'object-contain p-5 drop-shadow-[0_8px_16px_rgba(0,0,0,0.12)]'
+                  : 'object-cover'
+              }`}
+            />
+          </div>
         </div>
       </Link>
 

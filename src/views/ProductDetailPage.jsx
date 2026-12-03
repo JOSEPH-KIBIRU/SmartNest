@@ -22,6 +22,7 @@ import {
 import toast from 'react-hot-toast';
 import ProductCard from '../components/product/ProductCard';
 import FavoriteButton from '../components/common/FavoriteButton';
+import { shouldRotateProduct } from '@/src/lib/productHover';
 
 export default function ProductDetailPage({ product, category, related = [] }) {
   const { addToCart } = useCart();
@@ -35,6 +36,7 @@ export default function ProductDetailPage({ product, category, related = [] }) {
   if (!product) return null;
 
   const isRackImage = product.images?.[0]?.startsWith('/rail/');
+  const rotatesOnHover = shouldRotateProduct(product);
 
   const handleAdd = () => {
     addToCart(product, qty, selectedAttrs);
@@ -116,20 +118,26 @@ export default function ProductDetailPage({ product, category, related = [] }) {
           <div
             className={`relative aspect-square rounded-xl overflow-hidden ${
               isRackImage ? 'bg-[#f5ede3]' : 'bg-gray-100'
-            }`}
+            } ${rotatesOnHover ? 'product-rotate-stage' : ''}`}
           >
-            <Image
-              src={product.images?.[0] || '/placeholder.svg'}
-              alt={product.name}
-              fill
-              priority
-              sizes="(max-width: 768px) 100vw, 50vw"
-              className={
-                isRackImage
-                  ? 'object-contain p-10 drop-shadow-[0_12px_24px_rgba(0,0,0,0.14)]'
-                  : 'object-cover'
-              }
-            />
+            <div
+              className={`absolute inset-0 ${
+                rotatesOnHover ? 'product-rotate-3d' : ''
+              }`}
+            >
+              <Image
+                src={product.images?.[0] || '/placeholder.svg'}
+                alt={product.name}
+                fill
+                priority
+                sizes="(max-width: 768px) 100vw, 50vw"
+                className={
+                  isRackImage
+                    ? 'object-contain p-10 drop-shadow-[0_12px_24px_rgba(0,0,0,0.14)]'
+                    : 'object-cover'
+                }
+              />
+            </div>
           </div>
         </div>
         

@@ -85,3 +85,39 @@ html {
     animation: none;
   }
 }
+
+/* Shoes and laptops turn gently in 3D when their card or product image is
+   hovered. Flat product photos read better as a sway than a full 360 flip. */
+.product-rotate-stage {
+  perspective: 900px;
+}
+
+.product-rotate-3d {
+  transform-style: preserve-3d;
+  backface-visibility: visible;
+  will-change: transform;
+  transition: transform 500ms ease;
+}
+
+@keyframes product-hover-turn {
+  0%,
+  100% {
+    transform: rotateY(-20deg) rotateX(3deg);
+  }
+  50% {
+    transform: rotateY(20deg) rotateX(-3deg);
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .group:hover .product-rotate-3d,
+  .product-rotate-stage:hover .product-rotate-3d {
+    animation: product-hover-turn 4.5s ease-in-out infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product-rotate-3d {
+    animation: none;
+  }
+}
