@@ -200,6 +200,9 @@ SEO.
    `SITE_URL=https://smartnest.co.ke`).
 3. Deploy the Next app to Vercel (or any Next-compatible host).
 4. Set `NEXT_PUBLIC_CONVEX_URL` and `NEXT_PUBLIC_SITE_URL` in the host.
+   `src/app/providers.jsx` has a public fallback Convex URL so preview builds
+   still succeed before the Vercel environment variable is configured; the
+   production env var always takes precedence.
 5. Verify the domain in Resend.
 6. Submit `https://smartnest.co.ke/sitemap.xml` in Google Search Console.
 

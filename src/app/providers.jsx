@@ -8,7 +8,14 @@ import { AuthProvider } from '@/src/contexts/AuthContext';
 import { FavoritesProvider } from '@/src/contexts/FavoritesContext';
 import { CartProvider } from '@/src/contexts/CartContext';
 
-const convex = new ConvexReactClient(process.env.NEXT_PUBLIC_CONVEX_URL, {
+// Convex URLs are public. The fallback keeps preview/Vercel builds working
+// before the deployment has its environment variables configured. Set
+// NEXT_PUBLIC_CONVEX_URL in Vercel to the production Convex deployment.
+const convexUrl =
+  process.env.NEXT_PUBLIC_CONVEX_URL ||
+  'https://befitting-frog-935.convex.cloud';
+
+const convex = new ConvexReactClient(convexUrl, {
   unsavedChangesWarning: false,
 });
 
