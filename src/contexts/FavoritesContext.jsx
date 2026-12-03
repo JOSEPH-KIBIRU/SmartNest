@@ -1,192 +1,133 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+'use client';
+
+import React, {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  useRef,
+} from 'react';
 import { useMutation, useQuery } from 'convex/react';
 import { api } from '../../convex/_generated/api';
 import { useAuth } from './AuthContext';
 import toast from 'react-hot-toast';
 
 const FavoritesContext = createContext(null);
-
-// Local storage key
 const FAVORITES_STORAGE_KEY = 'smartnest_favorites';
 
 export function FavoritesProvider({ children }) {
-  const { isAuthenticated, user, auth0User } = useAuth();
-  const [favorites, setFavorites] = useState([]);
-  const [favoriteIds, setFavoriteIds] = useState(new Set());
-  const [isInitialized, setIsInitialized] = useState(false);
-  
-  // Get user data from Convex
-  const userData = useQuery(api.auth.getUser, 
-    isAuthenticated && auth0User?.sub ? { auth0Id: auth0User.sub } : 'skip'
+  const { isAuthenticated, isLoading: authLoading } = useAuth();
+  const [guestFavorites, setGuestFavorites] = useState([]);
+  const [initialized, setInitialized] = useState(false);
+  const syncedRef = useRef(false);
+
+  const serverFavorites = useQuery(
+    api.favorites.getFavorites,
+    isAuthenticated ? {} : 'skip',
   );
-  
-  // Convex mutations
   const addFavoriteMutation = useMutation(api.favorites.addFavorite);
   const removeFavoriteMutation = useMutation(api.favorites.removeFavorite);
   const syncFavoritesMutation = useMutation(api.favorites.syncFavorites);
-  
-  // Get favorites from Convex (for logged-in users)
-  const serverFavorites = useQuery(api.favorites.getFavorites,
-    isAuthenticated && userData?._id ? { userId: userData._id } : 'skip'
-  );
 
-  // Load favorites from localStorage on initial load (for guests)
+  // Load guest favorites from localStorage once.
   useEffect(() => {
-    const loadLocalFavorites = () => {
-      const stored = localStorage.getItem(FAVORITES_STORAGE_KEY);
-      if (stored) {
-        try {
-          const parsed = JSON.parse(stored);
-          setFavorites(parsed);
-          const ids = new Set(parsed.map(f => f.productId));
-          setFavoriteIds(ids);
-        } catch (e) {
-          console.error('Error loading favorites from localStorage:', e);
-        }
+    const stored = localStorage.getItem(FAVORITES_STORAGE_KEY);
+    if (stored) {
+      try {
+        const parsed = JSON.parse(stored);
+        if (Array.isArray(parsed)) setGuestFavorites(parsed);
+      } catch (error) {
+        console.error('Could not read local favorites:', error);
       }
-    };
-    
-    loadLocalFavorites();
-    setIsInitialized(true);
+    }
+    setInitialized(true);
   }, []);
 
-  // Sync local favorites to server when user logs in
+  // Persist guest favorites while signed out.
   useEffect(() => {
-    const syncToServer = async () => {
-      if (isAuthenticated && userData?._id && favorites.length > 0) {
-        try {
-          // Get local favorites
-          const localFavorites = JSON.parse(localStorage.getItem(FAVORITES_STORAGE_KEY) || '[]');
-          
-          if (localFavorites.length > 0) {
-            // Sync to server
-            await syncFavoritesMutation({
-              userId: userData._id,
-              productIds: localFavorites.map(f => f.productId)
-            });
-            
-            // Clear local storage after sync
-            localStorage.removeItem(FAVORITES_STORAGE_KEY);
-            console.log('Favorites synced to server');
-          }
-        } catch (error) {
-          console.error('Error syncing favorites:', error);
-        }
-      }
-    };
-    
-    syncToServer();
-  }, [isAuthenticated, userData?._id]);
+    if (!initialized || isAuthenticated) return;
+    localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(guestFavorites));
+  }, [guestFavorites, initialized, isAuthenticated]);
 
-  // Update state when server favorites load (for logged-in users)
+  // Merge local favorites into the account on sign-in.
   useEffect(() => {
-    if (serverFavorites && isAuthenticated) {
-      setFavorites(serverFavorites);
-      const ids = new Set(serverFavorites.map(f => f.productId));
-      setFavoriteIds(ids);
+    if (!initialized || !isAuthenticated || syncedRef.current) return;
+    if (guestFavorites.length === 0) {
+      syncedRef.current = true;
+      return;
     }
-  }, [serverFavorites, isAuthenticated]);
 
-  // Save favorites to localStorage for guests
-  const saveToLocalStorage = (updatedFavorites) => {
-    if (!isAuthenticated) {
-      localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(updatedFavorites));
-    }
-  };
+    syncedRef.current = true;
+    const productIds = guestFavorites.map((favorite) => favorite.productId);
+    syncFavoritesMutation({ productIds })
+      .then(() => {
+        localStorage.removeItem(FAVORITES_STORAGE_KEY);
+        setGuestFavorites([]);
+      })
+      .catch((error) => {
+        syncedRef.current = false;
+        console.error('Could not sync favorites:', error);
+      });
+  }, [initialized, isAuthenticated, guestFavorites, syncFavoritesMutation]);
+
+  const favorites = isAuthenticated ? serverFavorites ?? [] : guestFavorites;
+  const favoriteIds = new Set(favorites.map((favorite) => favorite.productId));
 
   const addFavorite = async (productId, productData = null) => {
-    // For guests - save to localStorage
+    if (favoriteIds.has(productId)) {
+      toast.success('Already in your wishlist!');
+      return false;
+    }
+
     if (!isAuthenticated) {
-      // Check if already exists
-      if (favoriteIds.has(productId)) {
-        toast.success('Tayari iko kwenye favoriti!');
-        return false;
-      }
-      
-      const newFavorite = {
-        productId,
-        addedAt: Date.now(),
-        product: productData
-      };
-      
-      const updatedFavorites = [...favorites, newFavorite];
-      setFavorites(updatedFavorites);
-      setFavoriteIds(new Set([...favoriteIds, productId]));
-      saveToLocalStorage(updatedFavorites);
-      toast.success('Imeongezwa kwenye favoriti!');
+      setGuestFavorites((previous) => [
+        ...previous,
+        { productId, addedAt: Date.now(), product: productData },
+      ]);
+      toast.success('Added to your wishlist!');
       return true;
     }
-    
-    // For logged-in users - save to server
-    if (!userData?._id) {
-      toast.error('Tafadhali subiri...');
-      return false;
-    }
-    
+
     try {
-      const result = await addFavoriteMutation({
-        userId: userData._id,
-        productId,
-      });
-      
-      if (result.success) {
-        toast.success('Imeongezwa kwenye favoriti!');
-        return true;
-      } else if (result.message === 'Already in favorites') {
-        toast.success('Tayari iko kwenye favoriti!');
-        return true;
-      }
-      return false;
+      const result = await addFavoriteMutation({ productId });
+      toast.success(
+        result.success ? 'Added to your wishlist!' : 'Already in your wishlist!',
+      );
+      return result.success;
     } catch (error) {
-      toast.error('Imeshindwa kuongeza kwenye favoriti');
+      toast.error('Could not add to wishlist');
       return false;
     }
   };
-  
+
   const removeFavorite = async (productId) => {
-    // For guests - remove from localStorage
     if (!isAuthenticated) {
-      const updatedFavorites = favorites.filter(f => f.productId !== productId);
-      setFavorites(updatedFavorites);
-      const newIds = new Set(updatedFavorites.map(f => f.productId));
-      setFavoriteIds(newIds);
-      saveToLocalStorage(updatedFavorites);
-      toast.success('Imeondolewa kwenye favoriti');
+      setGuestFavorites((previous) =>
+        previous.filter((favorite) => favorite.productId !== productId),
+      );
+      toast.success('Removed from your wishlist');
       return true;
     }
-    
-    // For logged-in users - remove from server
-    if (!userData?._id) return false;
-    
+
     try {
-      const result = await removeFavoriteMutation({
-        userId: userData._id,
-        productId,
-      });
-      
-      if (result.success) {
-        toast.success('Imeondolewa kwenye favoriti');
-        return true;
-      }
-      return false;
+      const result = await removeFavoriteMutation({ productId });
+      if (result.success) toast.success('Removed from your wishlist');
+      return result.success;
     } catch (error) {
-      toast.error('Imeshindwa kuondoa kwenye favoriti');
+      toast.error('Could not remove from wishlist');
       return false;
     }
   };
-  
+
   const toggleFavorite = async (productId, productData = null) => {
     if (favoriteIds.has(productId)) {
       return await removeFavorite(productId);
-    } else {
-      return await addFavorite(productId, productData);
     }
+    return await addFavorite(productId, productData);
   };
-  
-  const isFavorite = (productId) => {
-    return favoriteIds.has(productId);
-  };
-  
+
+  const isFavorite = (productId) => favoriteIds.has(productId);
+
   const value = {
     favorites,
     favoriteIds,
@@ -195,9 +136,12 @@ export function FavoritesProvider({ children }) {
     removeFavorite,
     toggleFavorite,
     isFavorite,
-    isInitialized,
+    isInitialized:
+      initialized &&
+      !authLoading &&
+      (!isAuthenticated || serverFavorites !== undefined),
   };
-  
+
   return (
     <FavoritesContext.Provider value={value}>
       {children}

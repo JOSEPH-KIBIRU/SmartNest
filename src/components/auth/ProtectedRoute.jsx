@@ -1,26 +1,32 @@
-import React from 'react';
-import { Navigate, useLocation } from 'react-router-dom';
+'use client';
+
+import { useEffect } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '../../contexts/AuthContext';
 import { Loader2 } from 'lucide-react';
 
 export default function ProtectedRoute({ children, requireAdmin = false }) {
   const { isAuthenticated, isLoading, isAdmin } = useAuth();
-  const location = useLocation();
+  const router = useRouter();
+  const pathname = usePathname();
 
-  if (isLoading) {
+  useEffect(() => {
+    if (isLoading) return;
+    if (!isAuthenticated) {
+      router.replace(`/login?from=${encodeURIComponent(pathname || '/')}`);
+      return;
+    }
+    if (requireAdmin && !isAdmin) {
+      router.replace('/');
+    }
+  }, [isLoading, isAuthenticated, isAdmin, requireAdmin, router, pathname]);
+
+  if (isLoading || !isAuthenticated || (requireAdmin && !isAdmin)) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <Loader2 className="h-8 w-8 animate-spin text-emerald-600" />
+      <div className="min-h-[50vh] flex items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-emerald-700" />
       </div>
     );
-  }
-
-  if (!isAuthenticated) {
-    return <Navigate to="/login" state={{ from: location }} replace />;
-  }
-
-  if (requireAdmin && !isAdmin) {
-    return <Navigate to="/" replace />;
   }
 
   return children;

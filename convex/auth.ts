@@ -1,99 +1,50 @@
-import { query, mutation } from "./_generated/server";
-import { v } from "convex/values";
+import { components, internal } from "./_generated/api";
+import { setupConvexAuth } from "@convex-dev/auth/server";
+import { setupEmailPassword } from "@convex-dev/auth/methods/email-password/server";
 
-export const storeUser = mutation({
-  args: {
-    auth0Id: v.string(), 
-    email: v.string(), 
-    name: v.string(),
-    picture: v.optional(v.string()),
-  },
-  handler: async (ctx, args) => {
-    const existing = await ctx.db
-      .query("users")
-      .withIndex("by_auth0Id", (q) => q.eq("auth0Id", args.auth0Id))
-      .unique();
+// Origin of the frontend. Emailed links point at this host.
+const SITE_URL = process.env.SITE_URL ?? "http://localhost:3000";
 
-    if (existing) {
-      await ctx.db.patch(existing._id, {
-        email: args.email, 
-        name: args.name, 
-        avatar: args.picture,
-        updatedAt: Date.now(),
-      });
-      return existing._id;
-    }
-    
-    const newId = await ctx.db.insert("users", {
-      auth0Id: args.auth0Id, 
-      email: args.email, 
-      name: args.name,
-      role: "customer", 
-      avatar: args.picture,
-      createdAt: Date.now(),
-      updatedAt: Date.now(),
-    });
-    
-    return newId;
-  },
-});
+const resendApiKey = process.env.RESEND_API_KEY;
+if (!resendApiKey) {
+  throw new Error("RESEND_API_KEY is not set on this deployment.");
+}
 
-export const getUser = query({
-  args: { auth0Id: v.string() },
-  handler: async (ctx, { auth0Id }) => {
-    return await ctx.db
-      .query("users")
-      .withIndex("by_auth0Id", (q) => q.eq("auth0Id", auth0Id))
-      .unique();
-  },
-});
+const senderEmail = process.env.SENDER_EMAIL;
+if (!senderEmail) {
+  throw new Error("SENDER_EMAIL is not set on this deployment.");
+}
 
-// NEW: Update user shipping details
-export const updateUserShipping = mutation({
-  args: {
-    auth0Id: v.string(),
-    phone: v.optional(v.string()),
-    address: v.optional(v.string()),
-    city: v.optional(v.string()),
-    region: v.optional(v.string()),
-    postalCode: v.optional(v.string()),
-  },
-  handler: async (ctx, args) => {
-    const user = await ctx.db
-      .query("users")
-      .withIndex("by_auth0Id", (q) => q.eq("auth0Id", args.auth0Id))
-      .unique();
-    
-    if (!user) throw new Error("User not found");
-    
-    await ctx.db.patch(user._id, {
-      phone: args.phone,
-      address: args.address,
-      city: args.city,
-      region: args.region,
-      postalCode: args.postalCode,
-      updatedAt: Date.now(),
-    });
-    
-    return { success: true };
-  },
-});
+const senderName = process.env.SENDER_NAME ?? "SmartNest";
 
-export const makeAdmin = mutation({
-  args: { auth0Id: v.string() },
-  handler: async (ctx, { auth0Id }) => {
-    const user = await ctx.db
-      .query("users")
-      .withIndex("by_auth0Id", (q) => q.eq("auth0Id", auth0Id))
-      .unique();
-    
-    if (user) {
-      await ctx.db.patch(user._id, { 
-        role: "admin",
-        updatedAt: Date.now(),
-      });
-      return { success: true, userId: user._id };
-    }
-    return { success: false, error: "User not found" };
+const auth = setupConvexAuth({ component: components.auth });
+
+export const { signOut, refreshSession, isAuthenticated } = auth;
+
+export const {
+  signUpWithEmailPassword,
+  completeSignUpWithEmailPassword,
+  signInWithEmailPassword,
+  changePassword,
+  startChangeEmail,
+  completeChangeEmail,
+  startPasswordRecovery,
+  checkPasswordRecovery,
+  completePasswordRecovery,
+} = setupEmailPassword(auth, {
+  component: components.authEmail,
+  passwordComponent: components.authPassword,
+  emailSender: {
+    kind: "resend",
+    sendEmail: components.resend.lib.sendEmail,
+    apiKey: resendApiKey,
+    from: `${senderName} <${senderEmail}>`,
   },
+  urls: {
+    signUp: `${SITE_URL}/validate-email`,
+    changeEmail: `${SITE_URL}/confirm-email-change`,
+    recovery: `${SITE_URL}/reset-password`,
+  },
+}).attachUserCallbacks({
+  createUser: internal.users.createUser,
 });

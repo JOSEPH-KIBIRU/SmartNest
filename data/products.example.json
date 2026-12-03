@@ -1,0 +1,46 @@
+[
+  {
+    "name": "HP EliteBook 840 G5 Intel Core i5 8th Gen 16GB RAM 512GB SSD 14 Inch FHD",
+    "description": "Refurbished business laptop with Intel Core i5-8350U, 16GB DDR4 RAM, 512GB NVMe SSD, 14-inch Full HD display, backlit keyboard, Wi-Fi and Windows 11 Pro. Tested and covered by our warranty.",
+    "price": 38999,
+    "compareAtPrice": 45000,
+    "categorySlug": "laptops",
+    "brand": "HP",
+    "condition": "refurbished",
+    "images": [
+      "https://res.cloudinary.com/demo/image/upload/sample.jpg"
+    ],
+    "inventory": 3,
+    "lowStockThreshold": 1,
+    "attributes": {
+      "processor": "Intel Core i5-8350U",
+      "ram": "16GB DDR4",
+      "storage": "512GB SSD",
+      "display": "14 inch FHD",
+      "operatingSystem": "Windows 11 Pro"
+    },
+    "tags": ["hp", "elitebook", "business laptop"],
+    "isActive": false
+  },
+  {
+    "name": "Lenovo ThinkPad T14 AMD Ryzen 5 8GB RAM 256GB SSD 14 Inch",
+    "description": "Reliable ThinkPad for business and study with AMD Ryzen 5, 8GB RAM, 256GB SSD and a 14-inch Full HD display. Refurbished and tested.",
+    "price": 32500,
+    "categorySlug": "laptops",
+    "brand": "Lenovo",
+    "condition": "refurbished",
+    "images": [
+      "https://res.cloudinary.com/demo/image/upload/sample.jpg"
+    ],
+    "inventory": 5,
+    "lowStockThreshold": 2,
+    "attributes": {
+      "processor": "AMD Ryzen 5",
+      "ram": "8GB",
+      "storage": "256GB SSD",
+      "display": "14 inch FHD"
+    },
+    "tags": ["lenovo", "thinkpad", "laptop"],
+    "isActive": false
+  }
+]

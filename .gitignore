@@ -5,6 +5,8 @@ node_modules/
 # Build files
 dist/
 dist-ssr/
+.next/
+out/
 *.local
 
 # Environment variables (CRITICAL - don't share these!)

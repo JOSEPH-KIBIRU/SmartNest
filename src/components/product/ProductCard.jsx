@@ -1,5 +1,8 @@
+"use client";
+
 import React from "react";
-import { Link } from "react-router-dom";
+import Link from "next/link";
+import Image from "next/image";
 import { ShoppingCart } from "lucide-react";
 import { useCart } from "../../contexts/CartContext";
 import FavoriteButton from "../common/FavoriteButton";
@@ -7,6 +10,7 @@ import toast from "react-hot-toast";
 
 export default function ProductCard({ product }) {
   const { addToCart } = useCart();
+  const isRackImage = product.images?.[0]?.startsWith('/rail/');
 
   const handleAddToCart = (e) => {
     e.preventDefault();
@@ -31,26 +35,36 @@ export default function ProductCard({ product }) {
 
       {/* Discount Badge */}
       {discount > 0 && (
-        <div className="absolute top-2 left-2 z-10 bg-red-500 text-white px-2 py-1 rounded-md text-xs font-bold">
+        <div className="absolute top-2 left-2 z-10 bg-red-600 text-white px-2 py-1 rounded-md text-xs font-bold">
           -{discount}%
         </div>
       )}
 
       {/* Product Image */}
-      <Link to={`/product/${product.slug || product._id}`}>
-        <div className="aspect-square overflow-hidden bg-gray-100">
-          <img
-            src={product.images[0]}
+      <Link href={`/product/${product.slug || product._id}`}>
+        <div
+          className={`relative aspect-square overflow-hidden ${
+            isRackImage ? 'bg-[#f5ede3]' : 'bg-gray-100'
+          }`}
+        >
+          <Image
+            src={product.images?.[0] || "/placeholder.svg"}
             alt={product.name}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+            fill
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+            className={`group-hover:scale-105 transition-transform duration-300 ${
+              isRackImage
+                ? 'object-contain p-5 drop-shadow-[0_8px_16px_rgba(0,0,0,0.12)]'
+                : 'object-cover'
+            }`}
           />
         </div>
       </Link>
 
       {/* Product Info */}
       <div className="p-4">
-        <Link to={`/product/${product.slug || product._id}`}>
-          <h3 className="text-lg font-semibold text-gray-800 hover:text-emerald-600 transition-colors line-clamp-2">
+        <Link href={`/product/${product.slug || product._id}`}>
+          <h3 className="text-lg font-semibold text-gray-800 hover:text-emerald-700 transition-colors line-clamp-2">
             {product.name}
           </h3>
         </Link>
@@ -74,7 +88,8 @@ export default function ProductCard({ product }) {
           <button
             onClick={handleAddToCart}
             disabled={product.inventory === 0}
-            className="p-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors disabled:bg-gray-400 disabled:cursor-not-allowed"
+            aria-label={`Add ${product.name} to cart`}
+            className="p-2 bg-emerald-700 text-white rounded-lg hover:bg-emerald-800 transition-colors disabled:bg-gray-400 disabled:cursor-not-allowed"
           >
             <ShoppingCart className="h-5 w-5" />
           </button>
@@ -82,7 +97,7 @@ export default function ProductCard({ product }) {
 
         {/* Stock indicator */}
         {product.inventory > 0 && product.inventory < 10 && (
-          <p className="text-xs text-orange-600 mt-2">
+          <p className="text-xs text-orange-700 mt-2">
             Only {product.inventory} left
           </p>
         )}

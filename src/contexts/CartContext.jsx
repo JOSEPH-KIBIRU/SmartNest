@@ -1,21 +1,30 @@
+'use client';
+
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 
 const CartContext = createContext(null);
 
 export function CartProvider({ children }) {
   const [cart, setCart] = useState([]);
+  const [hydrated, setHydrated] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
 
   useEffect(() => {
-    const saved = localStorage.getItem('smartnest-cart');
-    if (saved) {
-      try { setCart(JSON.parse(saved)); } catch (e) { console.error(e); }
+    try {
+      const saved = localStorage.getItem('smartnest-cart');
+      const parsed = saved ? JSON.parse(saved) : [];
+      if (Array.isArray(parsed)) setCart(parsed);
+    } catch (error) {
+      console.error('Could not read the saved cart:', error);
+    } finally {
+      setHydrated(true);
     }
   }, []);
 
   useEffect(() => {
+    if (!hydrated) return;
     localStorage.setItem('smartnest-cart', JSON.stringify(cart));
-  }, [cart]);
+  }, [cart, hydrated]);
 
   const addToCart = useCallback((product, quantity = 1, selectedAttributes = {}) => {
     setCart(prev => {

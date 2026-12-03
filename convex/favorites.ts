@@ -1,140 +1,141 @@
-import { query, mutation } from "./_generated/server";
-import { v } from "convex/values";
+import { mutation, query } from "./_generated/server";
+import { ConvexError, v } from "convex/values";
+import { requireUser } from "./lib/auth";
 
-// Get all favorites for a user
+const MAX_FAVORITES = 200;
+
+/** All favorites for the signed-in user, with product details. */
 export const getFavorites = query({
-  args: { userId: v.string() },
-  handler: async (ctx, { userId }) => {
+  args: {},
+  handler: async (ctx) => {
+    const user = await requireUser(ctx);
     const favorites = await ctx.db
       .query("favorites")
-      .withIndex("by_user", (q) => q.eq("userId", userId))
-      .collect();
-    
-    // Get product details for each favorite
-    const favoritesWithProducts = await Promise.all(
-      favorites.map(async (favorite) => {
-        const product = await ctx.db.get(favorite.productId);
-        return {
-          ...favorite,
-          product,
-        };
-      })
-    );
-    
-    return favoritesWithProducts.filter(f => f.product !== null);
+      .withIndex("by_user", (q) => q.eq("userId", user._id))
+      .order("desc")
+      .take(MAX_FAVORITES);
+
+    const withProducts = [];
+    for (const favorite of favorites) {
+      const product = await ctx.db.get(favorite.productId);
+      if (product !== null) {
+        withProducts.push({ ...favorite, product });
+      }
+    }
+    return withProducts;
   },
 });
 
-// Check if a product is favorited
 export const isFavorited = query({
-  args: { userId: v.string(), productId: v.id("products") },
-  handler: async (ctx, { userId, productId }) => {
+  args: { productId: v.id("products") },
+  handler: async (ctx, { productId }) => {
+    const user = await requireUser(ctx);
     const favorite = await ctx.db
       .query("favorites")
-      .withIndex("by_user_product", (q) => 
-        q.eq("userId", userId).eq("productId", productId)
+      .withIndex("by_user_product", (q) =>
+        q.eq("userId", user._id).eq("productId", productId),
       )
       .unique();
-    
-    return !!favorite;
+    return favorite !== null;
   },
 });
 
-// Add product to favorites
 export const addFavorite = mutation({
-  args: {
-    userId: v.string(),
-    productId: v.id("products"),
-  },
-  handler: async (ctx, { userId, productId }) => {
-    // Check if already exists
+  args: { productId: v.id("products") },
+  handler: async (ctx, { productId }) => {
+    const user = await requireUser(ctx);
+    const product = await ctx.db.get(productId);
+    if (product === null) throw new ConvexError("Product not found.");
+
     const existing = await ctx.db
       .query("favorites")
-      .withIndex("by_user_product", (q) => 
-        q.eq("userId", userId).eq("productId", productId)
+      .withIndex("by_user_product", (q) =>
+        q.eq("userId", user._id).eq("productId", productId),
       )
       .unique();
-    
-    if (existing) {
+    if (existing !== null) {
       return { success: false, message: "Already in favorites" };
     }
-    
+
+    const count = await ctx.db
+      .query("favorites")
+      .withIndex("by_user", (q) => q.eq("userId", user._id))
+      .take(MAX_FAVORITES + 1);
+    if (count.length > MAX_FAVORITES) {
+      throw new ConvexError("Your favorites list is full.");
+    }
+
     await ctx.db.insert("favorites", {
-      userId,
+      userId: user._id,
       productId,
       addedAt: Date.now(),
     });
-    
     return { success: true, message: "Added to favorites" };
   },
 });
 
-// Remove product from favorites
 export const removeFavorite = mutation({
-  args: {
-    userId: v.string(),
-    productId: v.id("products"),
-  },
-  handler: async (ctx, { userId, productId }) => {
+  args: { productId: v.id("products") },
+  handler: async (ctx, { productId }) => {
+    const user = await requireUser(ctx);
     const favorite = await ctx.db
       .query("favorites")
-      .withIndex("by_user_product", (q) => 
-        q.eq("userId", userId).eq("productId", productId)
+      .withIndex("by_user_product", (q) =>
+        q.eq("userId", user._id).eq("productId", productId),
       )
       .unique();
-    
-    if (!favorite) {
+    if (favorite === null) {
       return { success: false, message: "Not in favorites" };
     }
-    
     await ctx.db.delete(favorite._id);
     return { success: true, message: "Removed from favorites" };
   },
 });
 
-// Get favorite count for a user
 export const getFavoriteCount = query({
-  args: { userId: v.string() },
-  handler: async (ctx, { userId }) => {
+  args: {},
+  handler: async (ctx) => {
+    const user = await requireUser(ctx);
     const favorites = await ctx.db
       .query("favorites")
-      .withIndex("by_user", (q) => q.eq("userId", userId))
-      .collect();
-    
-    return favorites.length;
+      .withIndex("by_user", (q) => q.eq("userId", user._id))
+      .take(MAX_FAVORITES + 1);
+    return Math.min(favorites.length, MAX_FAVORITES);
   },
 });
 
-// NEW: Sync local favorites from localStorage to server when user logs in
+/** Merge guest favorites (from localStorage) into the signed-in account. */
 export const syncFavorites = mutation({
-  args: {
-    userId: v.string(),
-    productIds: v.array(v.id("products")),
-  },
-  handler: async (ctx, { userId, productIds }) => {
+  args: { productIds: v.array(v.id("products")) },
+  handler: async (ctx, { productIds }) => {
+    const user = await requireUser(ctx);
+    const uniqueIds = [...new Set(productIds)].slice(0, MAX_FAVORITES);
     const results = { added: 0, skipped: 0 };
-    
-    for (const productId of productIds) {
-      // Check if already exists
+
+    for (const productId of uniqueIds) {
+      const product = await ctx.db.get(productId);
+      if (product === null) {
+        results.skipped += 1;
+        continue;
+      }
       const existing = await ctx.db
         .query("favorites")
-        .withIndex("by_user_product", (q) => 
-          q.eq("userId", userId).eq("productId", productId)
+        .withIndex("by_user_product", (q) =>
+          q.eq("userId", user._id).eq("productId", productId),
         )
         .unique();
-      
-      if (!existing) {
-        await ctx.db.insert("favorites", {
-          userId,
-          productId,
-          addedAt: Date.now(),
-        });
-        results.added++;
-      } else {
-        results.skipped++;
+      if (existing !== null) {
+        results.skipped += 1;
+        continue;
       }
+      await ctx.db.insert("favorites", {
+        userId: user._id,
+        productId,
+        addedAt: Date.now(),
+      });
+      results.added += 1;
     }
-    
+
     return results;
   },
 });

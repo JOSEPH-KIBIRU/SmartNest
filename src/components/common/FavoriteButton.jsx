@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useState } from 'react';
 import { Heart } from 'lucide-react';
 import { useFavorites } from '../../contexts/FavoritesContext';
@@ -39,6 +41,7 @@ export default function FavoriteButton({ productId, product, className = '', siz
     return (
       <button 
         className={`p-2 rounded-full bg-gray-100 text-gray-400 cursor-wait ${className}`} 
+        aria-label="Loading wishlist"
         disabled
       >
         <Heart className={`${size}`} />

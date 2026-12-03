@@ -2,17 +2,16 @@ import { useQuery } from 'convex/react';
 import { api } from '../../convex/_generated/api';
 
 export function useProducts(options = {}) {
-  const { categoryId, limit = 100, isActive = true } = options;
-  
+  const { categoryId, limit = 100 } = options;
+
   return useQuery(api.products.getAll, {
-    categoryId,
+    ...(categoryId ? { categoryId } : {}),
     limit,
-    isActive
   });
 }
 
 export function useProduct(id) {
-  return useQuery(api.products.getById, { id });
+  return useQuery(api.products.getById, id ? { id } : 'skip');
 }
 
 export function useSearchProducts(query) {

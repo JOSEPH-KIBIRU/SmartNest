@@ -7,7 +7,7 @@ export default function ShareButton({ product }) {
   const [copied, setCopied] = useState(false);
   
   const shareUrl = window.location.href;
-  const shareText = `Angalia ${product.name} kwa KSh ${product.price.toLocaleString()} kwenye SmartNest!`;
+  const shareText = `Check out ${product.name} for KSh ${product.price.toLocaleString()} at SmartNest!`;
   
   const shareLinks = {
     facebook: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`,
@@ -19,10 +19,10 @@ export default function ShareButton({ product }) {
     try {
       await navigator.clipboard.writeText(shareUrl);
       setCopied(true);
-      toast.success('Link imenakiliwa!');
+      toast.success('Link copied!');
       setTimeout(() => setCopied(false), 2000);
     } catch (err) {
-      toast.error('Imeshindwa kunakili link');
+      toast.error('Failed to copy link');
     }
   };
   
@@ -45,14 +45,14 @@ export default function ShareButton({ product }) {
                 onClick={copyToClipboard}
                 className="w-full flex items-center gap-3 px-4 py-2 hover:bg-gray-50 text-sm"
               >
-                {copied ? <Check className="h-4 w-4 text-green-600" /> : <Copy className="h-4 w-4" />}
-                Nakili Link
+                {copied ? <Check className="h-4 w-4 text-green-700" /> : <Copy className="h-4 w-4" />}
+                Copied Link
               </button>
               <button
                 onClick={() => window.open(shareLinks.facebook, '_blank')}
                 className="w-full flex items-center gap-3 px-4 py-2 hover:bg-gray-50 text-sm"
               >
-                <Facebook className="h-4 w-4 text-blue-600" />
+                <Facebook className="h-4 w-4 text-blue-700" />
                 Facebook
               </button>
               <button
@@ -66,7 +66,7 @@ export default function ShareButton({ product }) {
                 onClick={() => window.open(shareLinks.whatsapp, '_blank')}
                 className="w-full flex items-center gap-3 px-4 py-2 hover:bg-gray-50 text-sm"
               >
-                <MessageCircle className="h-4 w-4 text-green-600" />
+                <MessageCircle className="h-4 w-4 text-green-700" />
                 WhatsApp
               </button>
             </div>

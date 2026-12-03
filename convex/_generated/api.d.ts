@@ -11,9 +11,14 @@
 import type * as auth from "../auth.js";
 import type * as categories from "../categories.js";
 import type * as favorites from "../favorites.js";
+import type * as lib_auth from "../lib/auth.js";
+import type * as lib_pricing from "../lib/pricing.js";
+import type * as lib_slug from "../lib/slug.js";
 import type * as orders from "../orders.js";
 import type * as products from "../products.js";
+import type * as racks from "../racks.js";
 import type * as stripe from "../stripe.js";
+import type * as users from "../users.js";
 
 import type {
   ApiFromModules,
@@ -25,9 +30,14 @@ declare const fullApi: ApiFromModules<{
   auth: typeof auth;
   categories: typeof categories;
   favorites: typeof favorites;
+  "lib/auth": typeof lib_auth;
+  "lib/pricing": typeof lib_pricing;
+  "lib/slug": typeof lib_slug;
   orders: typeof orders;
   products: typeof products;
+  racks: typeof racks;
   stripe: typeof stripe;
+  users: typeof users;
 }>;
 
 /**
@@ -56,4 +66,9 @@ export declare const internal: FilterApi<
   FunctionReference<any, "internal">
 >;
 
-export declare const components: {};
+export declare const components: {
+  auth: import("@convex-dev/auth/_generated/component.js").ComponentApi<"auth">;
+  authPassword: import("@convex-dev/auth/components/password/_generated/component.js").ComponentApi<"authPassword">;
+  authEmail: import("@convex-dev/auth/components/email/_generated/component.js").ComponentApi<"authEmail">;
+  resend: import("@convex-dev/resend/_generated/component.js").ComponentApi<"resend">;
+};

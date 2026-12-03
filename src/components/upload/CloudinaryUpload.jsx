@@ -15,7 +15,7 @@ export default function CloudinaryUpload({ onUpload, multiple = false, maxFiles 
     try {
       for (const file of files) {
         if (file.size > 5 * 1024 * 1024) {
-          alert(`Picha ${file.name} ni kubwa mno (max 5MB)`);
+          alert(`Image ${file.name} is too large (max 5MB)`);
           continue;
         }
 
@@ -43,7 +43,7 @@ export default function CloudinaryUpload({ onUpload, multiple = false, maxFiles 
       onUpload(multiple ? urls : urls[0]);
     } catch (err) {
       console.error('Upload error:', err);
-      alert('Pakia picha imeshindwa. Jaribu tena.');
+      alert('Image upload failed. Try again.');
     } finally {
       setUploading(false);
     }
@@ -55,7 +55,7 @@ export default function CloudinaryUpload({ onUpload, multiple = false, maxFiles 
     const filesToUpload = files.slice(0, remainingSlots);
     
     if (files.length > remainingSlots) {
-      alert(`Unaweza kupakia bidhaa ${maxFiles} tu.`);
+      alert(`You can upload at most ${maxFiles} tu.`);
     }
     
     if (filesToUpload.length) uploadFiles(filesToUpload);
@@ -87,15 +87,15 @@ export default function CloudinaryUpload({ onUpload, multiple = false, maxFiles 
         
         {uploading ? (
           <div className="flex flex-col items-center">
-            <Loader2 className="h-8 w-8 text-emerald-600 animate-spin mb-2" />
-            <p className="text-sm text-gray-600">Inapakia picha...</p>
+            <Loader2 className="h-8 w-8 text-emerald-700 animate-spin mb-2" />
+            <p className="text-sm text-gray-600">Uploading images...</p>
           </div>
         ) : (
           <div className="flex flex-col items-center">
             <ImagePlus className="h-8 w-8 text-gray-400 mb-2" />
-            <p className="text-sm text-gray-600 font-medium">Bofya kupakia picha</p>
-            <p className="text-xs text-gray-400 mt-1">JPEG, PNG mpaka 5MB</p>
-            {multiple && <p className="text-xs text-gray-400">(Bidhaa {maxFiles} zilizobaki: {maxFiles - preview.length})</p>}
+            <p className="text-sm text-gray-600 font-medium">Click to upload images</p>
+            <p className="text-xs text-gray-400 mt-1">JPEG, PNG up to 5MB</p>
+            {multiple && <p className="text-xs text-gray-400">({maxFiles} remaining: {maxFiles - preview.length})</p>}
           </div>
         )}
       </div>
@@ -108,7 +108,7 @@ export default function CloudinaryUpload({ onUpload, multiple = false, maxFiles 
               <button
                 type="button"
                 onClick={() => removeImage(idx)}
-                className="absolute top-1 right-1 p-1 bg-red-500 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
+                className="absolute top-1 right-1 p-1 bg-red-600 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
               >
                 <X className="h-3 w-3" />
               </button>
